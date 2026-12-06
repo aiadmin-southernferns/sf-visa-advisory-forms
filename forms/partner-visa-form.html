@@ -2682,6 +2682,8 @@
            ============================================ */
         var PV_DOC_ACCEPT = '.pdf,.jpg,.jpeg,.png,.docx';
         var PV_DOC_FOLDER = 'Visa Documents';
+        // The completed INZ 1146 form is filed with the generated INZ forms, not with the general evidence.
+        var PV_INZ1146_FOLDER = 'INZ Forms (1146)';
 
         var PV_DOC_SECTIONS = [
             { containerId: 'pvDocs1', items: [
@@ -2710,7 +2712,7 @@
                 { kind: 'docq', field: 'doc_shared_correspondence', q: 'Correspondence addressed to one or both of you at your shared address', label: 'Addressed correspondence', multi: true, translation: true },
                 { kind: 'docq', field: 'doc_other_living', q: 'Other evidence of living together', label: 'Other evidence of living together', multi: true, translation: true },
                 { kind: 'section', title: 'Supporting partner' },
-                { kind: 'upload', field: 'doc_inz1146', label: 'Completed Supporting Partner (INZ 1146) form', multi: false, required: true, accept: '.pdf' },
+                { kind: 'upload', field: 'doc_inz1146', label: 'Completed Supporting Partner (INZ 1146) form', multi: false, required: true, accept: '.pdf', folder: PV_INZ1146_FOLDER },
                 { kind: 'section', title: 'Evidence of funds' },
                 { kind: 'upload', field: 'doc_evidence_funds', label: 'Evidence of funds to support you in New Zealand', multi: true, required: true },
                 { kind: 'yesnoReveal', name: 'other_evidence', q: 'Do you have any other evidence to support your application that you want to upload?', reveal: { kind: 'otherEvidence' } }
@@ -2719,9 +2721,10 @@
 
         function pvEscAttr(s) { return String(s).replace(/"/g, '&quot;'); }
 
-        function pvUploadHtml(field, label, multi, accept, required) {
+        function pvUploadHtml(field, label, multi, accept, required, folder) {
             var reqCls = required ? ' mandatory' : '';
-            var h = '<div class="doc-upload-item" id="upload_' + field + '_0" data-field="' + field + '" data-sp-folder="' + pvEscAttr(PV_DOC_FOLDER) + '">' +
+            var spFolder = folder || PV_DOC_FOLDER;
+            var h = '<div class="doc-upload-item" id="upload_' + field + '_0" data-field="' + field + '" data-sp-folder="' + pvEscAttr(spFolder) + '">' +
                     '<label class="question-label' + reqCls + '">' + label + '</label>' +
                     '<div class="upload-area"><input type="file" class="doc-file-input" data-field-name="' + field + '" data-upload-index="0" accept="' + accept + '"><div class="upload-status"></div></div>' +
                     '</div>';
@@ -2765,9 +2768,10 @@
             }
             if (it.kind === 'upload') {
                 var acc = it.accept || PV_DOC_ACCEPT;
-                FormConfig.extraDocConfigs[it.field] = { label: it.label, spFolder: PV_DOC_FOLDER, multi: !!it.multi, accept: acc, required: !!it.required };
+                var folder = it.folder || PV_DOC_FOLDER;
+                FormConfig.extraDocConfigs[it.field] = { label: it.label, spFolder: folder, multi: !!it.multi, accept: acc, required: !!it.required };
                 return '<div class="form-card"><div class="question-block" style="margin-bottom:0;">' +
-                       pvUploadHtml(it.field, it.label, !!it.multi, acc, !!it.required) +
+                       pvUploadHtml(it.field, it.label, !!it.multi, acc, !!it.required, folder) +
                        (it.note ? pvNoteHtml(it.note) : '') + '</div></div>';
             }
             if (it.kind === 'yesnoReveal') {
